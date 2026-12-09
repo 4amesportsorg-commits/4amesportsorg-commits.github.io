@@ -119,7 +119,7 @@
       <h2>Install DueNext on your phone or computer</h2>
       <p class="sub">DueNext is a web app. You install it from your browser, and it then opens from your home screen like any other app, with or without an internet connection.</p>
       <p><a class="btn btn-primary js-install" href="duenext/?install">Install app</a></p>
-      <p class="installed-msg" hidden>DueNext is installed. Open it from your home screen, Dock or app list.</p>
+      <p class="installed-msg" hidden>DueNext is installed on this device. Open it from your home screen, Dock or app list, or use <b>Open in app</b> in your browser's address bar.</p>
       <div class="grid">
         <div class="card"><h3>iPhone and iPad</h3><ol class="steps"><li>Open <a href="duenext/">DueNext</a> in Safari.</li><li>Tap the Share button.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
         <div class="card"><h3>Android</h3><ol class="steps"><li>Open <a href="duenext/">DueNext</a> in Chrome.</li><li>Tap <b>Install app</b> on the welcome screen, or use the &#8942; menu &rarr; <b>Add to Home screen</b>.</li></ol></div>
@@ -152,11 +152,28 @@
   // Elsewhere (iPhone, Safari) the link opens the app with step-by-step install instructions.
   (function () {
     var deferred = null;
+    var KEY = "duenext.installed";
     var buttons = [].slice.call(document.querySelectorAll(".js-install"));
-    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; });
+    function label(installed) {
+      buttons.forEach(function (b) {
+        b.textContent = installed ? "Open DueNext" : "Install app";
+        b.setAttribute("href", installed ? "duenext/" : "duenext/?install");
+      });
+      [].slice.call(document.querySelectorAll(".installed-msg")).forEach(function (m) { m.hidden = !installed; });
+    }
+    var known = false;
+    try { known = !!localStorage.getItem(KEY); } catch (e) {}
+    label(known);
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferred = e;
+      // The browser only offers this when DueNext isn't installed.
+      try { localStorage.removeItem(KEY); } catch (err) {}
+      label(false);
+    });
     function done() {
-      buttons.forEach(function (b) { b.hidden = true; });
-      [].slice.call(document.querySelectorAll(".installed-msg")).forEach(function (m) { m.hidden = false; });
+      try { localStorage.setItem(KEY, "1"); } catch (e) {}
+      label(true);
     }
     window.addEventListener("appinstalled", done);
     buttons.forEach(function (b) {

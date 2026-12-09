@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#0d9488" />
 <link rel="icon" type="image/png" href="icon-192.png" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="duenext/manifest.webmanifest" />
 <meta property="og:title" content="DueNext: know what's due next" />
 <meta property="og:description" content="A free, private bill tracker that works on your phone and computer." />
 <meta property="og:image" content="https://4amesportsorg-commits.github.io/screen-home.jpg" />
@@ -27,6 +28,8 @@
   .btn { display: inline-block; padding: 13px 22px; border-radius: 14px; font-weight: 700; text-decoration: none; border: 2px solid var(--accent); }
   .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(21,36,32,.16); }
   .btn-ghost { color: var(--accent); background: transparent; }
+  .installed-msg { font-weight: 700; color: var(--teal); }
+  button.btn { font: inherit; font-weight: 700; cursor: pointer; }
   .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding: 40px 0 56px; }
   .hero h1 { font-size: clamp(36px, 6vw, 58px); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 18px; }
   .hero p.lead { font-size: 20px; color: var(--muted); margin: 0 0 26px; }
@@ -72,8 +75,8 @@
         <h1>Know what's due next.</h1>
         <p class="lead">DueNext is a free bill tracker that shows what you owe in the next 7 and 30 days, which account pays each bill, and warns you before a payment leaves you short.</p>
         <div class="ctas">
-          <a class="btn btn-primary" href="duenext/">Open DueNext</a>
-          <a class="btn btn-ghost" href="#install">How to install</a>
+          <a class="btn btn-primary js-install" href="duenext/?install">Install app</a>
+          <a class="btn btn-ghost" href="duenext/">Open in browser</a>
         </div>
         <p class="note">No sign-up. Works offline. Your bills stay on your device.</p>
       </div>
@@ -115,6 +118,8 @@
     <section id="install">
       <h2>Install DueNext on your phone or computer</h2>
       <p class="sub">DueNext is a web app. You install it from your browser, and it then opens from your home screen like any other app, with or without an internet connection.</p>
+      <p><a class="btn btn-primary js-install" href="duenext/?install">Install app</a></p>
+      <p class="installed-msg" hidden>DueNext is installed. Open it from your home screen, Dock or app list.</p>
       <div class="grid">
         <div class="card"><h3>iPhone and iPad</h3><ol class="steps"><li>Open <a href="duenext/">DueNext</a> in Safari.</li><li>Tap the Share button.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
         <div class="card"><h3>Android</h3><ol class="steps"><li>Open <a href="duenext/">DueNext</a> in Chrome.</li><li>Tap <b>Install app</b> on the welcome screen, or use the &#8942; menu &rarr; <b>Add to Home screen</b>.</li></ol></div>
@@ -142,5 +147,28 @@
     <div>&copy; 2026 DueNext</div>
   </footer>
 </div>
+<script>
+  // Install button: use the browser's install prompt where it exists (Chrome, Edge, Android).
+  // Elsewhere (iPhone, Safari) the link opens the app with step-by-step install instructions.
+  (function () {
+    var deferred = null;
+    var buttons = [].slice.call(document.querySelectorAll(".js-install"));
+    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; });
+    function done() {
+      buttons.forEach(function (b) { b.hidden = true; });
+      [].slice.call(document.querySelectorAll(".installed-msg")).forEach(function (m) { m.hidden = false; });
+    }
+    window.addEventListener("appinstalled", done);
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function (ev) {
+        if (!deferred) return; // follow the link to the app's install screen
+        ev.preventDefault();
+        var e = deferred; deferred = null;
+        e.prompt();
+        e.userChoice.then(function (c) { if (c && c.outcome === "accepted") done(); });
+      });
+    });
+  })();
+</script>
 </body>
 </html>

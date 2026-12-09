@@ -152,12 +152,13 @@
   // Elsewhere (iPhone, Safari) the link opens the app with step-by-step install instructions.
   (function () {
     var deferred = null;
+    var canPrompt = "BeforeInstallPromptEvent" in window || "onbeforeinstallprompt" in window;
     var KEY = "duenext.installed";
     var buttons = [].slice.call(document.querySelectorAll(".js-install"));
     function label(installed) {
       buttons.forEach(function (b) {
         b.textContent = installed ? "Open DueNext" : "Install app";
-        b.setAttribute("href", installed ? "duenext/" : "duenext/?install");
+        b.setAttribute("href", installed || canPrompt ? "duenext/" : "duenext/?install");
       });
       [].slice.call(document.querySelectorAll(".installed-msg")).forEach(function (m) { m.hidden = !installed; });
     }
@@ -176,13 +177,31 @@
       label(true);
     }
     window.addEventListener("appinstalled", done);
+    // Chrome, Edge, Samsung Internet: install straight from this page with the browser's prompt.
+    // Safari and Firefox have no prompt, so the link opens the app's step-by-step screen.
+    function prompt() {
+      var e = deferred; deferred = null;
+      e.prompt();
+      e.userChoice.then(function (c) { if (c && c.outcome === "accepted") done(); });
+    }
+    if (canPrompt) {
+      buttons.forEach(function (b) { b.setAttribute("href", "duenext/"); });
+      // If the browser hasn't offered an install shortly after loading, DueNext is already installed.
+      setTimeout(function () { if (!deferred) label(true); }, 2500);
+    }
     buttons.forEach(function (b) {
       b.addEventListener("click", function (ev) {
-        if (!deferred) return; // follow the link to the app's install screen
+        if (deferred) { ev.preventDefault(); prompt(); return; }
+        if (!canPrompt) return; // Safari, Firefox: follow the link to the install steps
+        // Give the browser a moment in case its install offer is still on the way.
         ev.preventDefault();
-        var e = deferred; deferred = null;
-        e.prompt();
-        e.userChoice.then(function (c) { if (c && c.outcome === "accepted") done(); });
+        var href = b.getAttribute("href");
+        var waited = 0;
+        var timer = setInterval(function () {
+          waited += 100;
+          if (deferred) { clearInterval(timer); prompt(); }
+          else if (waited >= 1500) { clearInterval(timer); location.href = href; }
+        }, 100);
       });
     });
   })();

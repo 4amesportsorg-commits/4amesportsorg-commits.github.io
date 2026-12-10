@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GsngFPQv1OfVGbSE215nFnwnNgFoKrepCp1c7YN+ky0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'none'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>DueNext: a simple bill tracker that shows what's due next</title>
 <meta name="description" content="DueNext is a free bill tracker. See what's due in the next 7 and 30 days, which account pays each bill, and get warned before a bill overdraws your account. Works offline, no sign-up." />
@@ -12,9 +13,8 @@
 <meta property="og:title" content="DueNext: know what's due next" />
 <meta property="og:description" content="A free, private bill tracker that works on your phone and computer." />
 <meta property="og:image" content="https://4amesportsorg-commits.github.io/screen-home.jpg" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="preload" href="libre-franklin.woff2" as="font" type="font/woff2" crossorigin />
+<style>@font-face{font-family:"Libre Franklin";font-style:normal;font-display:swap;font-weight:100 900;src:url(libre-franklin.woff2) format("woff2")}</style>
 
 <style>
   :root { --bg: #fdf6ec; --surface: #fffdf9; --line: #ecdcc4; --ink: #152420; --muted: #57685f; --accent: #9a3412; --teal: #0d9488; }

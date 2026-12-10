@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://4amesportsorg-commits.github.io/sitemap.xml
